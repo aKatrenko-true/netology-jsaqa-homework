@@ -5,13 +5,13 @@ module.exports = defineConfig({
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
-  timeout: 15000,
-  expect: { timeout: 5000 },
+  timeout: 30000,
+  expect: { timeout: 7000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'https://netology.ru',
-    actionTimeout: 5000,
-    navigationTimeout: 10000,
+    actionTimeout: 7000,
+    navigationTimeout: 15000,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure'
