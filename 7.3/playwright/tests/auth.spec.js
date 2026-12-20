@@ -31,6 +31,7 @@ test('Успешная авторизация', async ({ page }) => {
 
   await expect(page).toHaveURL('https://netology.ru/profile', { timeout: 30000 });
   await expect(page.locator('h2').first()).toBeVisible();
+  await expect(page.locator('h2').first()).not.toHaveText('');
 });
 
 test('Неуспешная авторизация', async ({ page }) => {
@@ -41,6 +42,6 @@ test('Неуспешная авторизация', async ({ page }) => {
   await page.getByRole('button', { name: /^войти$/i }).click();
 
   await expect(
-    page.locator('[role="alert"], [class*="error" i], [class*="invalid" i]').filter({ hasText: /.+/ }).first()
+    page.getByText(/неверн|ошиб|не удалось|проверьте|incorrect|invalid/i).first()
   ).toBeVisible({ timeout: 15000 });
 });
