@@ -32,3 +32,6 @@ jobs:
       - run: npm install
       - run: npx playwright install --with-deps chromium
       - run: npm test
+        env:
+          NETOLOGY_EMAIL: ${{ secrets.NETOLOGY_EMAIL }}
+          NETOLOGY_PASSWORD: ${{ secrets.NETOLOGY_PASSWORD }}
