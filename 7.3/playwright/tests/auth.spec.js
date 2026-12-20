@@ -43,8 +43,21 @@ async function saveScreenshot(page, fileName) {
 }
 
 async function captchaIsVisible(page) {
-  const captchaText = page.getByText(/SmartCaptcha|подтвердите, что вы не робот|проверка безопасности/i).first();
-  return captchaText.isVisible().catch(() => false);
+  const captchaSelectors = [
+    'iframe[src*="captcha" i]',
+    'iframe[title*="captcha" i]',
+    '[id*="captcha" i]',
+    '[class*="captcha" i]',
+    '[data-testid*="captcha" i]'
+  ];
+
+  for (const selector of captchaSelectors) {
+    const challenge = page.locator(selector).first();
+    if (await challenge.isVisible().catch(() => false)) return true;
+  }
+
+  const bodyText = await page.locator('body').innerText().catch(() => '');
+  return /SmartCaptcha|подтвердите, что вы не робот|проверка безопасности|выберите все изображения|нажмите на все изображения/i.test(bodyText);
 }
 
 test('успешная авторизация', async ({ page }) => {
