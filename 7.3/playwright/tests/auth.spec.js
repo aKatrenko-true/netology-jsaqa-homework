@@ -3,33 +3,36 @@ const { email, password } = require('../user');
 
 const loginUrl = 'https://netology.ru/?modal=sign_in';
 
+// На странице Netology сначала выбираем другой способ входа,
+// затем авторизацию по почте.
 async function openEmailLogin(page) {
   await page.goto(loginUrl);
 
+  await page.getByText(/другой метод входа|другими способами входа|другой способ входа/i).first().click();
+
+  await page.getByText(/^почта$/i).first().click();
+
+  const emailField = page.locator(
+    'input[type="email"], input[autocomplete="email"], input[name*="email" i]'
+  ).first();
   const passwordField = page.locator('input[type="password"]').first();
 
-  if (!(await passwordField.isVisible().catch(() => false))) {
-    await page.getByText(/другие способы входа/i).click();
-  }
-
-  const emailField = page.locator('input[type="email"], input[autocomplete="email"], input[type="text"]').first();
-
-  if (!(await emailField.isVisible().catch(() => false))) {
-    await page.getByText(/войти по почте|электронной почте|по e-mail|по email|почта/i).first().click();
-  }
-
-  await expect(emailField).toBeVisible();
-  await expect(passwordField).toBeVisible();
+  await expect(emailField).toBeVisible({ timeout: 10000 });
+  await expect(passwordField).toBeVisible({ timeout: 10000 });
 }
 
 test('Успешная авторизация', async ({ page }) => {
   await openEmailLogin(page);
 
-  await page.locator('input[type="email"], input[autocomplete="email"], input[type="text"]').first().fill(email);
+  const emailField = page.locator(
+    'input[type="email"], input[autocomplete="email"], input[name*="email" i]'
+  ).first();
+
+  await emailField.fill(email);
   await page.locator('input[type="password"]').first().fill(password);
   await page.getByRole('button', { name: /^войти$/i }).click();
 
-  await expect(page).toHaveURL('https://netology.ru/profile', { timeout: 30000 });
+  await expect(page).toHaveURL(/https:\/\/netology\.ru\/profile\/?$/, { timeout: 30000 });
   await expect(page.locator('h2').first()).toBeVisible();
   await expect(page.locator('h2').first()).not.toHaveText('');
 });
@@ -37,7 +40,11 @@ test('Успешная авторизация', async ({ page }) => {
 test('Неуспешная авторизация', async ({ page }) => {
   await openEmailLogin(page);
 
-  await page.locator('input[type="email"], input[autocomplete="email"], input[type="text"]').first().fill('invalid-user@example.com');
+  const emailField = page.locator(
+    'input[type="email"], input[autocomplete="email"], input[name*="email" i]'
+  ).first();
+
+  await emailField.fill('invalid-user@example.com');
   await page.locator('input[type="password"]').first().fill('InvalidPassword123!');
   await page.getByRole('button', { name: /^войти$/i }).click();
 
