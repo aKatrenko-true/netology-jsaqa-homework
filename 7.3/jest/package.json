@@ -5,7 +5,7 @@
   "description": "Netology JSAQA homework 7.3: Jest",
   "scripts": {
     "test": "jest",
-    "coverage": "jest --coverage",
+    "coverage": "jest --collectCoverage",
     "test:watch": "jest --watch"
   },
   "devDependencies": {
