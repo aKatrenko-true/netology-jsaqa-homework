@@ -1,0 +1,14 @@
+{
+  "name": "netology-jsaqa-7-3-jest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Netology JSAQA homework 7.3: Jest",
+  "scripts": {
+    "test": "jest",
+    "coverage": "jest --coverage",
+    "test:watch": "jest --watch"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
