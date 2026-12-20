@@ -22,7 +22,7 @@ test('успешная авторизация', async ({ page }) => {
     'Для успешной авторизации задайте NETOLOGY_EMAIL и NETOLOGY_PASSWORD в локальном .env'
   );
 
-  await page.goto(loginUrl, { waitUntil: 'domcontentloaded' });
+  await page.goto(loginUrl, { waitUntil: 'commit' });
   await page.locator(emailInput).first().fill(user.email);
   await page.locator(passwordInput).first().fill(user.password);
   await page.getByRole('button', { name: /войти/i }).first().click();
@@ -32,7 +32,7 @@ test('успешная авторизация', async ({ page }) => {
 });
 
 test('неуспешная авторизация с неверным паролем', async ({ page }) => {
-  await page.goto(loginUrl, { waitUntil: 'domcontentloaded' });
+  await page.goto(loginUrl, { waitUntil: 'commit' });
   await page.locator(emailInput).first().fill('qa.automation.invalid@example.com');
   await page.locator(passwordInput).first().fill('DefinitelyWrongPassword_123!');
   await page.getByRole('button', { name: /войти/i }).first().click();
