@@ -1,0 +1,38 @@
+name: Homework 7.3 tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  jest:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 7.3/jest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: 7.3/jest/package-lock.json
+      - run: npm install
+      - run: npm run coverage
+
+  playwright:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 7.3/playwright
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: 7.3/playwright/package-lock.json
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
