@@ -1,4 +1,5 @@
 node_modules/
 .env
+user.js
 playwright-report/
 test-results/
