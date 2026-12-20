@@ -60,7 +60,7 @@ test('успешная авторизация', async ({ page }) => {
     test.skip(true, 'SmartCaptcha блокирует автоматическую авторизацию; требуется ручная проверка');
   }
 
-  await expect(page).toHaveURL(/\\/profile/, { timeout: 15000 });
+  await expect(page).toHaveURL(/\/profile/, { timeout: 15000 });
   await expect(page.locator('h2').first()).toBeVisible();
   await saveScreenshot(page, 'successful-login.png');
 });
