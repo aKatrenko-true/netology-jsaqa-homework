@@ -1,22 +1,20 @@
+
 const { test, expect } = require('@playwright/test');
 const { email, password } = require('../user');
 
 const loginUrl = 'https://netology.ru/?modal=sign_in';
 
+// Открываем форму авторизации по электронной почте.
 async function openEmailLogin(page) {
   await page.goto(loginUrl);
 
   const emailField = page.locator('input[name="email"]');
-  const passwordField = page.locator('input[name="password"], input[type="password"]').first();
+  const passwordField = page.locator('input[type="password"]').first();
 
-  // Если форма входа по почте ещё не открыта, раскрываем дополнительные способы.
   if (!(await emailField.isVisible().catch(() => false))) {
-    const otherMethods = page.getByText('Другие способы входа', { exact: false }).first();
-    await otherMethods.waitFor({ state: 'visible', timeout: 15000 });
-    await otherMethods.click();
+    await page.getByText('Другие способы входа').click();
   }
 
-  // На странице может потребоваться выбрать вход по почте.
   if (!(await emailField.isVisible().catch(() => false))) {
     await page.getByText('Войти по почте', { exact: true }).click();
   }
@@ -27,6 +25,7 @@ async function openEmailLogin(page) {
   return { emailField, passwordField };
 }
 
+// Тест 1. Успешная авторизация.
 test('Успешная авторизация', async ({ page }) => {
   const { emailField, passwordField } = await openEmailLogin(page);
 
@@ -35,15 +34,16 @@ test('Успешная авторизация', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Войти', exact: true }).click();
 
-  // Netology открывает персональный профиль с ID в URL.
-  await expect(page).toHaveURL(/https:\/\/netology\.ru\/profile\//, {
-    timeout: 30000
-  });
+  // Проверяем переход в личный кабинет.
+  await expect(page).toHaveURL(/netology\.ru\/profile\/\d+/);
 
-  // Проверяем, что страница профиля загрузилась.
-  await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 20000 });
+  // Проверяем приветствие в личном кабинете.
+  await expect(
+    page.getByText('Здравствуйте, Анастасия', { exact: true })
+  ).toBeVisible({ timeout: 20000 });
 });
 
+// Тест 2. Неуспешная авторизация.
 test('Неуспешная авторизация', async ({ page }) => {
   const { emailField, passwordField } = await openEmailLogin(page);
 
@@ -52,6 +52,7 @@ test('Неуспешная авторизация', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Войти', exact: true }).click();
 
+  // Проверяем сообщение об ошибке авторизации.
   await expect(
     page.getByText(/вы ввели неправильно логин или пароль/i)
   ).toBeVisible({ timeout: 20000 });

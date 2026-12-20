@@ -1,12 +1,12 @@
 {
-  "name": "netology-jsaqa-7-3-jest",
+  "name": "netology-jest-coverage",
   "version": "1.0.0",
   "private": true,
-  "description": "Netology JSAQA homework 7.3: Jest",
+  "description": "Netology JSAQA homework 7.3 — Jest coverage",
+  "main": "app.js",
   "scripts": {
     "test": "jest",
-    "coverage": "jest --collectCoverage",
-    "test:watch": "jest --watch"
+    "coverage": "jest --collectCoverage"
   },
   "devDependencies": {
     "jest": "^29.7.0"

@@ -3,3 +3,5 @@ node_modules/
 user.js
 playwright-report/
 test-results/
+.vscode/
+.history/

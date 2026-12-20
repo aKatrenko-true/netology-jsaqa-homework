@@ -1,11 +1,11 @@
 {
-  "name": "netology-jsaqa-7-3-playwright",
+  "name": "netology-playwright-auth",
   "version": "1.0.0",
   "private": true,
-  "description": "Netology JSAQA homework 7.3: Playwright",
+  "description": "Netology JSAQA homework 7.3 — Playwright authorization tests",
   "scripts": {
     "test": "playwright test",
-    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
     "report": "playwright show-report"
   },
   "devDependencies": {
