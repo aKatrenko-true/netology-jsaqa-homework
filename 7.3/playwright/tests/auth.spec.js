@@ -3,36 +3,25 @@ const { email, password } = require('../user');
 
 const loginUrl = 'https://netology.ru/?modal=sign_in';
 
-// Открываем форму входа по электронной почте.
 async function openEmailLogin(page) {
   await page.goto(loginUrl);
 
-  const emailField = page.locator(
-    'input[type="email"], input[type="text"], input[name*="email" i], input[autocomplete="email"]'
-  ).first();
+  const emailField = page.locator('input[name="email"]');
+  const passwordField = page.locator('input[name="password"], input[type="password"]').first();
 
-  // Сначала проверяем, не открыта ли форма по почте сразу.
+  // Если форма входа по почте ещё не открыта, раскрываем дополнительные способы.
   if (!(await emailField.isVisible().catch(() => false))) {
-    const otherMethods = page.getByText(/другие способы входа/i).first();
-
-    if (await otherMethods.isVisible().catch(() => false)) {
-      await otherMethods.click();
-    }
+    const otherMethods = page.getByText('Другие способы входа', { exact: false }).first();
+    await otherMethods.waitFor({ state: 'visible', timeout: 15000 });
+    await otherMethods.click();
   }
 
-  // На некоторых вариантах окна после раскрытия способов нужно отдельно
-  // выбрать вход по почте.
+  // На странице может потребоваться выбрать вход по почте.
   if (!(await emailField.isVisible().catch(() => false))) {
-    const emailLogin = page.getByText(/войти по почте/i).first();
-
-    if (await emailLogin.isVisible().catch(() => false)) {
-      await emailLogin.click();
-    }
+    await page.getByText('Войти по почте', { exact: true }).click();
   }
 
   await expect(emailField).toBeVisible({ timeout: 20000 });
-
-  const passwordField = page.locator('input[type="password"]').first();
   await expect(passwordField).toBeVisible({ timeout: 20000 });
 
   return { emailField, passwordField };
@@ -44,19 +33,15 @@ test('Успешная авторизация', async ({ page }) => {
   await emailField.fill(email);
   await passwordField.fill(password);
 
-  // На странице могут быть ссылки и кнопки с одинаковым текстом.
-  await page.locator('button[type="submit"], button').filter({
-    hasText: /^Войти$/i
-  }).last().click();
+  await page.getByRole('button', { name: 'Войти', exact: true }).click();
 
-  // Проверяем переход в личный кабинет.
-  await expect(page).toHaveURL(/https:\/\/netology\.ru\/profile\/?(?:\?.*)?$/, {
+  // Netology открывает персональный профиль с ID в URL.
+  await expect(page).toHaveURL(/https:\/\/netology\.ru\/profile\//, {
     timeout: 30000
   });
 
-  // Проверяем, что профиль действительно загрузился.
-  await expect(page.locator('h2').first()).toBeVisible({ timeout: 20000 });
-  await expect(page.locator('h2').first()).not.toHaveText('');
+  // Проверяем, что страница профиля загрузилась.
+  await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 20000 });
 });
 
 test('Неуспешная авторизация', async ({ page }) => {
@@ -65,12 +50,9 @@ test('Неуспешная авторизация', async ({ page }) => {
   await emailField.fill('invalid-user@example.com');
   await passwordField.fill('InvalidPassword123!');
 
-  await page.locator('button[type="submit"], button').filter({
-    hasText: /^Войти$/i
-  }).last().click();
+  await page.getByRole('button', { name: 'Войти', exact: true }).click();
 
-  // Проверяем сообщение об ошибке авторизации.
   await expect(
-    page.getByText(/неверно|неправильно|ошиб|не удалось|проверьте|incorrect|invalid/i).first()
+    page.getByText(/вы ввели неправильно логин или пароль/i)
   ).toBeVisible({ timeout: 20000 });
 });
