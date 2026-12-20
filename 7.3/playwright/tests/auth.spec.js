@@ -3,22 +3,22 @@ const { email, password } = require('../user');
 
 const loginUrl = 'https://netology.ru/?modal=sign_in';
 
-// На странице Netology сначала выбираем другой способ входа,
-// затем авторизацию по почте.
 async function openEmailLogin(page) {
   await page.goto(loginUrl);
 
-  await page.getByText(/другой метод входа|другими способами входа|другой способ входа/i).first().click();
+  // Открываем список дополнительных способов входа.
+  await page.getByText(/другие способы входа/i).click();
 
-  await page.getByText(/^почта$/i).first().click();
+  // Выбираем именно вход по электронной почте.
+  await page.getByText(/войти по почте/i).click();
 
   const emailField = page.locator(
     'input[type="email"], input[autocomplete="email"], input[name*="email" i]'
   ).first();
   const passwordField = page.locator('input[type="password"]').first();
 
-  await expect(emailField).toBeVisible({ timeout: 10000 });
-  await expect(passwordField).toBeVisible({ timeout: 10000 });
+  await expect(emailField).toBeVisible({ timeout: 15000 });
+  await expect(passwordField).toBeVisible({ timeout: 15000 });
 }
 
 test('Успешная авторизация', async ({ page }) => {
