@@ -1,7 +1,12 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
-const user = require('../user');
+let user = {};
+try {
+  user = require('../user');
+} catch (error) {
+  // user.js is intentionally local and ignored by Git.
+}
 
 const loginUrl = '/?modal=sign_in';
 const emailInput = 'input[type="email"], input[type="text"], input:not([type]), input[autocomplete="email"]';
@@ -34,7 +39,7 @@ async function saveScreenshot(page, fileName) {
 }
 
 test('успешная авторизация', async ({ page }) => {
-  test.skip(!user.email || !user.password, 'Задайте NETOLOGY_EMAIL и NETOLOGY_PASSWORD в локальном .env');
+  test.skip(!user.email || !user.password, 'Создайте локальный user.js с email и password');
 
   await openLogin(page);
   await page.locator(emailInput).first().fill(user.email);
