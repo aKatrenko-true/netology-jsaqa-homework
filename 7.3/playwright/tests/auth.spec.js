@@ -43,21 +43,18 @@ async function saveScreenshot(page, fileName) {
 }
 
 async function captchaIsVisible(page) {
-  const captchaSelectors = [
-    'iframe[src*="captcha" i]',
-    'iframe[title*="captcha" i]',
-    '[id*="captcha" i]',
-    '[class*="captcha" i]',
-    '[data-testid*="captcha" i]'
-  ];
+  // SmartCaptcha is rendered in a separate frame; its text is not part of the main page DOM.
+  const captchaFrame = page.frames().some((frame) => /captcha/i.test(frame.url()));
+  if (captchaFrame) return true;
 
-  for (const selector of captchaSelectors) {
-    const challenge = page.locator(selector).first();
-    if (await challenge.isVisible().catch(() => false)) return true;
-  }
+  // Fallback for visible challenge frames and common challenge containers.
+  const visibleFrame = page.locator('iframe:visible').first();
+  if (await visibleFrame.isVisible().catch(() => false)) return true;
 
-  const bodyText = await page.locator('body').innerText().catch(() => '');
-  return /SmartCaptcha|подтвердите, что вы не робот|проверка безопасности|выберите все изображения|нажмите на все изображения/i.test(bodyText);
+  const challenge = page.locator(
+    '[id*="captcha" i]:visible, [class*="captcha" i]:visible, [data-testid*="captcha" i]:visible'
+  ).first();
+  return challenge.isVisible().catch(() => false);
 }
 
 test('успешная авторизация', async ({ page }) => {
