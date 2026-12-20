@@ -8,10 +8,23 @@ const emailInput = 'input[type="email"], input[type="text"], input:not([type]), 
 const passwordInput = 'input[type="password"]';
 
 async function openLogin(page) {
-  // "commit" does not wait for third-party resources that may keep navigation pending.
   await page.goto(loginUrl, { waitUntil: 'commit', timeout: 15000 });
-  await page.locator(passwordInput).first().waitFor({ state: 'visible', timeout: 15000 });
-  await page.locator(emailInput).first().waitFor({ state: 'visible', timeout: 5000 });
+
+  // Netology first offers Sber ID. Open the alternative sign-in methods
+  // and explicitly choose email/password authentication.
+  const password = page.locator(passwordInput).first();
+  if (!(await password.isVisible().catch(() => false))) {
+    await page.getByText(/другие способы входа/i).click({ timeout: 10000 });
+  }
+
+  const email = page.locator(emailInput).first();
+  if (!(await email.isVisible().catch(() => false))) {
+    const emailMethod = page.getByText(/войти по почте|электронной почте|по e-mail|по email|почта/i).first();
+    await emailMethod.click({ timeout: 10000 });
+  }
+
+  await email.waitFor({ state: 'visible', timeout: 10000 });
+  await password.waitFor({ state: 'visible', timeout: 10000 });
 }
 
 async function saveScreenshot(page, fileName) {
