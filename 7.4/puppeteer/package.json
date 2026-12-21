@@ -1,0 +1,14 @@
+{
+  "name": "jsaqa-7-4-puppeteer",
+  "version": "1.0.0",
+  "description": "Netology homework 7.4 Puppeteer",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^27.3.1",
+    "jest-puppeteer": "^6.0.0",
+    "puppeteer": "^13.3.2"
+  }
+}
