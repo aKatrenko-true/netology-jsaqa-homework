@@ -24,6 +24,11 @@ describe('Бронирование билетов в кинотеатре', () =
     if (!availableSeance) throw new Error('На странице нет доступного сеанса');
     await availableSeance.click();
     await page.waitForSelector('.buying-scheme__chair');
+    // Дожидаемся исходного состояния кнопки, как в Cucumber Before hook.
+    await page.waitForFunction(() => {
+      const button = document.querySelector('.acceptin-button');
+      return button && button.disabled === true;
+    }, { timeout: 15000 });
   });
 
   afterEach(async () => {
@@ -55,7 +60,7 @@ describe('Бронирование билетов в кинотеатре', () =
     await selectFreeChair(page, 'vip');
 
     // Assert
-    expect(await bookingButton.evaluate((button) => button.disabled)).toBe(false);
+    expect(await isBookingDisabled(bookingButton)).toBe(false);
     const selectedVip = await page.$('.buying-scheme__chair_vip.buying-scheme__chair_selected');
     expect(selectedVip).not.toBeNull();
   });
@@ -69,7 +74,7 @@ describe('Бронирование билетов в кинотеатре', () =
     if (disabledChair) await disabledChair.click();
 
     // Assert
-    expect(await bookingButton.evaluate((button) => button.disabled)).toBe(true);
+    expect(await isBookingDisabled(bookingButton)).toBe(true);
     expect(await page.$('.buying-scheme__chair_selected')).toBeNull();
   });
 });
