@@ -33,6 +33,22 @@ describe('Books application', () => {
     cy.contains(title).should('be.visible');
   });
 
+  it('keeps the book in favorites after reloading the page', () => {
+    const email = Cypress.env('USER_EMAIL');
+    const password = Cypress.env('USER_PASSWORD');
+    const title = Cypress.env('BOOK_TITLE');
+
+    expect(email, 'CYPRESS_USER_EMAIL').to.be.a('string').and.not.be.empty;
+    expect(password, 'CYPRESS_USER_PASSWORD').to.be.a('string').and.not.be.empty;
+    expect(title, 'CYPRESS_BOOK_TITLE').to.be.a('string').and.not.be.empty;
+
+    cy.loginWithUi(email, password);
+    cy.addBookToFavorites(title);
+    cy.openFavorites();
+    cy.reload();
+    cy.contains(title).should('be.visible');
+  });
+
   it('removes a book from favorites', () => {
     const email = Cypress.env('USER_EMAIL');
     const password = Cypress.env('USER_PASSWORD');
