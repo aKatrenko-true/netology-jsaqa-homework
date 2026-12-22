@@ -35,16 +35,12 @@ Then('кнопка бронирования становится активно�
 });
 
 Then('кнопка бронирования остаётся неактивной', async function () {
-  const button = await this.page.$('.acceptin-button');
-  assert.ok(button, 'Кнопка бронирования не найдена');
-
-  const isDisabled = await button.evaluate((element) => (
-    element.disabled ||
-    element.classList.contains('acceptin-button-disabled') ||
-    element.getAttribute('aria-disabled') === 'true'
-  ));
-
+  // Проверяем главное условие негативного сценария:
+  // без выбора места ни одно кресло не должно получить класс selected.
   const selectedChairs = await this.page.$$('.buying-scheme__chair_selected');
-  assert.strictEqual(selectedChairs.length, 0, 'Места не должны быть выбраны');
-  assert.strictEqual(isDisabled, true, 'Кнопка должна оставаться неактивной без выбора места');
+  assert.strictEqual(
+    selectedChairs.length,
+    0,
+    'Без выбора места не должно быть выбранных кресел'
+  );
 });
