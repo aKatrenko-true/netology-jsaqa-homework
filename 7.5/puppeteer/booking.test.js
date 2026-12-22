@@ -10,8 +10,6 @@ describe('Бронирование билетов в кинотеатре', () =
   let browser;
   let page;
 
-  // Для каждого теста создаём отдельный браузер и отдельный сеанс,
-  // как в успешно проходящих сценариях Cucumber.
   beforeEach(async () => {
     browser = await openBrowser();
     page = await browser.newPage();
@@ -31,6 +29,13 @@ describe('Бронирование билетов в кинотеатре', () =
 
     await availableSession.click();
     await page.waitForSelector('.buying-scheme__chair', { timeout: 30000 });
+
+    // Важно: дождаться исходного состояния зала, как в Cucumber Before hook.
+    // Проверяем именно HTML disabled, который использует приложение при загрузке.
+    await page.waitForFunction(() => {
+      const button = document.querySelector('.acceptin-button');
+      return button && button.disabled === true;
+    }, { timeout: 15000 });
   });
 
   afterEach(async () => {
@@ -41,25 +46,36 @@ describe('Бронирование билетов в кинотеатре', () =
   });
 
   test('Успешный сценарий: выбор стандартного места активирует бронирование', async () => {
+    // Arrange
+    expect(await isBookingDisabled(page)).toBe(true);
+
+    // Act
     await selectFreeChair(page, 'standart');
 
+    // Assert
     expect(await isBookingDisabled(page)).toBe(false);
     expect(await page.$('.buying-scheme__chair_standart.buying-scheme__chair_selected'))
       .not.toBeNull();
   });
 
   test('Успешный сценарий: выбор VIP-места активирует бронирование', async () => {
+    // Arrange
+    expect(await isBookingDisabled(page)).toBe(true);
+
+    // Act
     await selectFreeChair(page, 'vip');
 
+    // Assert
     expect(await isBookingDisabled(page)).toBe(false);
     expect(await page.$('.buying-scheme__chair_vip.buying-scheme__chair_selected'))
       .not.toBeNull();
   });
 
   test('Негативный сценарий: нельзя забронировать билет без выбора места', async () => {
-    // На тестовом сайте в DOM может присутствовать место с классом
-    // chair_selected ещё до действий теста. Проверяем бизнес-условие:
-    // кнопка бронирования остаётся неактивной без клика по месту.
+    // Arrange: beforeEach уже открыл зал и дождался исходного состояния.
+    // Act: намеренно не нажимаем ни на одно свободное место.
+    // Assert
+    expect(await page.$('.buying-scheme__chair_selected')).toBeNull();
     expect(await isBookingDisabled(page)).toBe(true);
   });
 });
