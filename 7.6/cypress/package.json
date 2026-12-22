@@ -1,0 +1,16 @@
+{
+  "name": "netology-jsqa-homework-7-6-cypress",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Netology homework 7.6 - Cypress 1",
+  "scripts": {
+    "cy:open:desktop": "cypress open --config-file cypress.config.js --browser chrome",
+    "cy:run:desktop": "cypress run --config-file cypress.config.js --browser chrome",
+    "cy:open:mobile": "cypress open --config-file cypress.mobile.config.js --browser electron",
+    "cy:run:mobile": "cypress run --config-file cypress.mobile.config.js --browser electron",
+    "test": "npm run cy:run:desktop && npm run cy:run:mobile"
+  },
+  "devDependencies": {
+    "cypress": "^14.5.0"
+  }
+}
