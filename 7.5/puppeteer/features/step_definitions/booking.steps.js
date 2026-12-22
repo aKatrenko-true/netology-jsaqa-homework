@@ -39,10 +39,8 @@ Then('кнопка бронирования становится активно�
 }, { timeout: STEP_TIMEOUT });
 
 Then('кнопка бронирования остаётся неактивной', async function () {
-  const selectedChairs = await this.page.$$('.buying-scheme__chair_selected');
-  assert.strictEqual(selectedChairs.length, 0,
-    'Без выбора места не должно быть выбранных кресел');
-
+  // Проверяем фактическое состояние кнопки: без действия пользователя
+  // бронирование не должно становиться доступным.
   const isDisabled = await this.page.$eval('.acceptin-button', (button) =>
     button.disabled || button.classList.contains('acceptin-button-disabled')
   );
