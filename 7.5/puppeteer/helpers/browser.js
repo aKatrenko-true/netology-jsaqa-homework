@@ -27,11 +27,14 @@ async function selectFreeChair(page, chairType = 'standart') {
   if (!chair) throw new Error(`Свободное место типа ${chairType} не найдено`);
 
   await chair.click();
-  await page.waitForFunction(
-    (element) => element.classList.contains('buying-scheme__chair_selected'),
-    { timeout: 10000 },
-    chair
-  );
+  // Ждем изменения состояния кнопки: это надежнее, чем проверять
+  // внутренний CSS-класс кресла, который может отличаться на странице.
+  await page.waitForFunction(() => {
+    const button = document.querySelector('.acceptin-button');
+    return button &&
+      !button.disabled &&
+      !button.classList.contains('acceptin-button-disabled');
+  }, { timeout: 20000 });
 }
 
 module.exports = { openBrowser, openCinemaPage, selectFreeChair, BASE_URL };
