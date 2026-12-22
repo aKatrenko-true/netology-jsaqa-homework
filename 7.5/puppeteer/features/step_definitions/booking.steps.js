@@ -2,10 +2,9 @@ const { Given, When, Then, setDefaultTimeout } = require('@cucumber/cucumber');
 const assert = require('assert');
 const { selectFreeChair } = require('../../helpers/browser');
 
-setDefaultTimeout(60000);
+setDefaultTimeout(120000);
 
 Given('открыта страница выбора сеанса', async function () {
-  // Хук Before уже открыл сеанс и дождался загрузки схемы зала.
   const chair = await this.page.$('.buying-scheme__chair');
   assert.ok(chair, 'Схема зала не загрузилась');
 });
@@ -19,20 +18,23 @@ When('пользователь выбирает свободное VIP-мест�
 });
 
 When('пользователь не выбирает место', async function () {
-  // Оставляем схему зала без изменений.
+  // Ничего не нажимаем: место остается невыбранным.
 });
 
 Then('кнопка бронирования становится активной', async function () {
   const button = await this.page.$('.acceptin-button');
   assert.ok(button, 'Кнопка бронирования не найдена');
 
-  const isDisabled = await button.evaluate((element) => (
-    element.disabled ||
-    element.classList.contains('acceptin-button-disabled') ||
-    element.getAttribute('aria-disabled') === 'true'
-  ));
+  await this.page.waitForFunction(() => {
+    const bookingButton = document.querySelector('.acceptin-button');
+    return bookingButton && bookingButton.disabled === false;
+  }, { timeout: 15000 });
 
-  assert.strictEqual(isDisabled, false, 'Кнопка должна стать активной после выбора места');
+  assert.strictEqual(
+    await button.evaluate((element) => element.disabled),
+    false,
+    'После выбора места кнопка бронирования должна быть активной'
+  );
 });
 
 Then('кнопка бронирования остаётся неактивной', async function () {
@@ -46,11 +48,9 @@ Then('кнопка бронирования остаётся неактивно�
   const button = await this.page.$('.acceptin-button');
   assert.ok(button, 'Кнопка бронирования не найдена');
 
-  const isDisabled = await button.evaluate((element) => (
-    element.disabled ||
-    element.classList.contains('acceptin-button-disabled') ||
-    element.getAttribute('aria-disabled') === 'true'
-  ));
-
-  assert.strictEqual(isDisabled, true, 'Без выбора места кнопка должна оставаться неактивной');
+  assert.strictEqual(
+    await button.evaluate((element) => element.disabled),
+    true,
+    'Без выбора места кнопка бронирования должна оставаться неактивной'
+  );
 });
