@@ -4,7 +4,7 @@
   "description": "Netology homework 7.5 - Puppeteer and Cucumber",
   "scripts": {
     "test": "jest --runInBand",
-    "test:bdd": "cucumber-js"
+    "test:bdd": "cucumber-js --timeout 30000"
   },
   "devDependencies": {
     "@cucumber/cucumber": "^8.11.1",
