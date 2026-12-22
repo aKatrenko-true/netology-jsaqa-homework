@@ -45,6 +45,13 @@ describe('Бронирование билетов в кинотеатре', () =
     page = null;
   });
 
+  test('Негативный сценарий: нельзя забронировать билет без выбора места', async () => {
+    // Arrange: beforeEach уже открыл зал и дождался исходного состояния.
+    // Act: намеренно не нажимаем ни на одно свободное место.
+    // Assert
+    expect(await page.$('.buying-scheme__chair_selected')).toBeNull();
+    expect(await isBookingDisabled(page)).toBe(true);
+  });
   test('Успешный сценарий: выбор стандартного места активирует бронирование', async () => {
     // Arrange
     expect(await isBookingDisabled(page)).toBe(true);
@@ -71,11 +78,5 @@ describe('Бронирование билетов в кинотеатре', () =
       .not.toBeNull();
   });
 
-  test('Негативный сценарий: нельзя забронировать билет без выбора места', async () => {
-    // Arrange: beforeEach уже открыл зал и дождался исходного состояния.
-    // Act: намеренно не нажимаем ни на одно свободное место.
-    // Assert
-    expect(await page.$('.buying-scheme__chair_selected')).toBeNull();
-    expect(await isBookingDisabled(page)).toBe(true);
-  });
+
 });
