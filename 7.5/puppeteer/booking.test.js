@@ -1,5 +1,13 @@
 const { openBrowser, openCinemaPage, selectFreeChair } = require('./helpers/browser');
 
+// На сайте состояние кнопки определяется CSS-классом,
+// а не только HTML-свойством disabled.
+async function isBookingDisabled(button) {
+  return button.evaluate((element) =>
+    element.disabled || element.classList.contains('acceptin-button-disabled')
+  );
+}
+
 describe('Бронирование билетов в кинотеатре', () => {
   let browser;
   let page;
@@ -29,13 +37,13 @@ describe('Бронирование билетов в кинотеатре', () =
   test('Успешный сценарий: выбор стандартного места активирует бронирование', async () => {
     // Arrange
     const bookingButton = await page.$('.acceptin-button');
-    expect(await bookingButton.evaluate((button) => button.disabled)).toBe(true);
+    expect(await isBookingDisabled(bookingButton)).toBe(true);
 
     // Act
     await selectFreeChair(page, 'standart');
 
     // Assert
-    expect(await bookingButton.evaluate((button) => button.disabled)).toBe(false);
+    expect(await isBookingDisabled(bookingButton)).toBe(false);
     expect(await page.$('.buying-scheme__chair_selected')).not.toBeNull();
   });
 
