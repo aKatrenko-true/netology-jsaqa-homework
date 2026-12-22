@@ -1,9 +1,14 @@
-const { Before, After } = require('@cucumber/cucumber');
+const { Before, After, setDefaultTimeout } = require('@cucumber/cucumber');
 const { openBrowser, openCinemaPage, BASE_URL } = require('../../helpers/browser');
+
+// Загрузка сайта и запуск браузера иногда занимают больше стандартных 5 секунд.
+setDefaultTimeout(60000);
 
 Before(async function () {
   this.browser = await openBrowser();
   this.page = await this.browser.newPage();
+  this.page.setDefaultTimeout(20000);
+  this.page.setDefaultNavigationTimeout(60000);
 
   await openCinemaPage(this.page);
 
@@ -16,20 +21,21 @@ Before(async function () {
 
   let openedSession = false;
 
-  // Для всех трёх сценариев выбираем сеанс, где есть и стандартные, и VIP-места.
-  // Это исключает случайный провал VIP-теста из-за отсутствия свободных VIP-мест
-  // на первом попавшемся сеансе.
+  // Ищем сеанс, в котором доступны оба типа мест.
   for (let index = 0; index < sessions.length; index += 1) {
-    await this.page.goto(BASE_URL, { waitUntil: 'networkidle2' });
-    await this.page.waitForSelector(sessionSelector);
+    if (index > 0) {
+      await this.page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+      await this.page.waitForSelector(sessionSelector, { timeout: 20000 });
+    }
 
     const availableSessions = await this.page.$$(sessionSelector);
-    if (!availableSessions[index]) continue;
+    const session = availableSessions[index];
+    if (!session) continue;
 
-    await availableSessions[index].click();
+    await session.click();
 
     try {
-      await this.page.waitForSelector('.buying-scheme__chair', { timeout: 10000 });
+      await this.page.waitForSelector('.buying-scheme__chair', { timeout: 20000 });
     } catch (error) {
       continue;
     }
@@ -45,6 +51,8 @@ Before(async function () {
       openedSession = true;
       break;
     }
+
+    await this.page.goBack({ waitUntil: 'domcontentloaded' });
   }
 
   if (!openedSession) {
@@ -54,9 +62,9 @@ Before(async function () {
 
 After(async function () {
   if (this.page && !this.page.isClosed()) {
-    await this.page.close();
+    await this.page.close().catch(() => {});
   }
   if (this.browser) {
-    await this.browser.close();
+    await this.browser.close().catch(() => {});
   }
 });
