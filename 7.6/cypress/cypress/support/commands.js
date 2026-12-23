@@ -17,7 +17,7 @@ Cypress.Commands.add('createBook', (title) => {
   cy.get('input[name="authors"]').type('Cypress QA');
   cy.get('input[name="fileCover"]').selectFile('cypress/fixtures/book-cover.svg');
   cy.get('input[name="fileBook"]').selectFile('cypress/fixtures/book.txt');
-  cy.contains('.modal', 'Submit').click();
+  cy.get('.modal').contains('button', 'Submit').click();
   cy.contains(title).should('be.visible');
 });
 
