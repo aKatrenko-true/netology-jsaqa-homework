@@ -5,16 +5,29 @@ Cypress.Commands.add('adminLogin', (credentials, selectors) => {
   cy.get(selectors.admin.submit).click();
 });
 
-Cypress.Commands.add('openFirstAvailableSeance', (selectors, expectedHallName) => {
+Cypress.Commands.add('openFirstAvailableSeance', (selectors, hallNames) => {
   cy.visit('/client/index.php');
-  cy.get(selectors.home.movieCard).should('have.length.greaterThan', 0);
-  cy.get(selectors.home.movieCard).then(($movies) => {
-    const matchingMovie = [...$movies].find((movie) => {
-      const hall = movie.querySelector(selectors.home.hallTitle);
-      const seance = movie.querySelector(selectors.home.seance);
-      return hall && hall.textContent.trim() === expectedHallName && seance;
-    });
-    expect(matchingMovie, `сеанс в зале «${expectedHallName}»`).to.exist;
-    cy.wrap(matchingMovie).find(selectors.home.seance).first().click();
+  cy.get(selectors.home.movieCard).should('have.length.greaterThan', 0).then(($movies) => {
+    let selectedHall = null;
+    let selectedMovie = null;
+
+    for (const hallName of hallNames) {
+      for (const movie of [...$movies]) {
+        const hall = [...movie.querySelectorAll(selectors.home.hallTitle)]
+          .find((element) => element.textContent.trim() === hallName);
+        const seance = hall && hall.parentElement.querySelector(selectors.home.seance);
+        if (hall && seance) {
+          selectedHall = hallName;
+          selectedMovie = movie;
+          break;
+        }
+      }
+      if (selectedHall) break;
+    }
+
+    expect(selectedHall, 'зал из админки с доступным сеансом').to.exist;
+    cy.wrap(selectedMovie).find(selectors.home.hallTitle)
+      .filter((_, element) => element.textContent.trim() === selectedHall)
+      .parent().find(selectors.home.seance).first().click();
   });
 });
