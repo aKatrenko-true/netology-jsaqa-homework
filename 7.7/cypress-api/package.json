@@ -1,0 +1,13 @@
+{
+  "name": "netology-7-7-cypress-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API tests for Spring MVC users service",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run"
+  },
+  "devDependencies": {
+    "cypress": "13.17.0"
+  }
+}
