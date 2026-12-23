@@ -7,7 +7,7 @@ Cypress.Commands.add('adminLogin', (credentials, selectors) => {
 
 Cypress.Commands.add('openFirstAvailableSeance', (selectors, hallNames) => {
   cy.visit('/client/index.php');
-  cy.get(selectors.home.movieCard).should('have.length.greaterThan', 0).then(($movies) => {
+  return cy.get(selectors.home.movieCard).should('have.length.greaterThan', 0).then(($movies) => {
     let selectedHall = null;
     let selectedMovie = null;
 
@@ -26,8 +26,13 @@ Cypress.Commands.add('openFirstAvailableSeance', (selectors, hallNames) => {
     }
 
     expect(selectedHall, 'зал из админки с доступным сеансом').to.exist;
-    cy.wrap(selectedMovie).find(selectors.home.hallTitle)
+    return cy.wrap(selectedMovie)
+      .find(selectors.home.hallTitle)
       .filter((_, element) => element.textContent.trim() === selectedHall)
-      .parent().find(selectors.home.seance).first().click();
+      .parent()
+      .find(selectors.home.seance)
+      .first()
+      .click()
+      .then(() => selectedHall);
   });
 });
