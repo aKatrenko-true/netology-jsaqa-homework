@@ -1,37 +1,38 @@
 describe('Users API', () => {
-  const uniqueUser = (prefix) => ({
-    firstName: `${prefix}_${Date.now()}`,
-    surName: 'CypressTest'
+  const uniqueUser = (firstName, surName) => ({
+    firstName: `${firstName}_${Date.now()}`,
+    surName
   });
 
   it('создаёт пользователя', () => {
-    cy.createApiUser(uniqueUser('create')).then((createdUser) => {
-      expect(createdUser.firstName).to.match(/^create_/);
-      expect(createdUser.surName).to.equal('CypressTest');
-      cy.deleteApiUser(createdUser.id).its('status').should('be.oneOf', [200, 204]);
+    cy.fixture('users').then((users) => {
+      cy.createApiUser(uniqueUser(users.create.firstName, users.create.surName)).then((createdUser) => {
+        expect(createdUser.firstName).to.match(/^Cypress_/);
+        expect(createdUser.surName).to.equal(users.create.surName);
+        cy.deleteApiUser(createdUser.id).its('status').should('be.oneOf', [200, 204]);
+      });
     });
   });
 
   it('изменяет пользователя', () => {
-    cy.createApiUser(uniqueUser('before')).then((createdUser) => {
-      const updated = {
-        firstName: 'CypressEdited',
-        surName: 'EditedSurname'
-      };
-      cy.request({
-        method: 'PUT',
-        url: `/users/${createdUser.id}`,
-        qs: updated
-      }).then((response) => {
-        expect(response.status).to.be.oneOf([200, 202]);
-        expect(response.body.firstName).to.equal(updated.firstName);
-        expect(response.body.surName).to.equal(updated.surName);
-      }).then(() => cy.deleteApiUser(createdUser.id));
+    cy.fixture('users').then((users) => {
+      cy.createApiUser(uniqueUser('BeforeEdit', 'CypressTest')).then((createdUser) => {
+        const updated = users.update;
+        cy.request({
+          method: 'PUT',
+          url: `/users/${createdUser.id}`,
+          qs: updated
+        }).then((response) => {
+          expect(response.status).to.be.oneOf([200, 202]);
+          expect(response.body.firstName).to.equal(updated.firstName);
+          expect(response.body.surName).to.equal(updated.surName);
+        }).then(() => cy.deleteApiUser(createdUser.id));
+      });
     });
   });
 
   it('удаляет пользователя', () => {
-    cy.createApiUser(uniqueUser('delete')).then((createdUser) => {
+    cy.createApiUser(uniqueUser('Delete', 'CypressTest')).then((createdUser) => {
       cy.deleteApiUser(createdUser.id).its('status').should('be.oneOf', [200, 204]);
       cy.request({
         method: 'GET',
