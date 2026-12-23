@@ -15,7 +15,9 @@
     "cy:parallel:folders": "concurrently -k -s first \"npm:parallel:group1\" \"npm:parallel:group2\"",
     "parallel:group1": "cypress run --browser chrome --spec \"cypress/e2e/group-1/**/*.cy.js\"",
     "parallel:group2": "cypress run --browser edge --spec \"cypress/e2e/group-2/**/*.cy.js\"",
-    "cy:cloud:parallel": "cypress run --record --parallel --browser chrome"
+    "cy:cloud:parallel": "concurrently -k -s first \"npm:cloud:worker:chrome\" \"npm:cloud:worker:edge\"",
+    "cloud:worker:chrome": "cypress run --record --parallel --ci-build-id 7.8-cloud-parallel --group chrome",
+    "cloud:worker:edge": "cypress run --record --parallel --ci-build-id 7.8-cloud-parallel --group edge --browser edge"
   },
   "devDependencies": {
     "concurrently": "9.1.2",
