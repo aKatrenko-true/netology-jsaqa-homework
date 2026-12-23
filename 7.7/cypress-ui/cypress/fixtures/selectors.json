@@ -1,0 +1,26 @@
+{
+  "home": {
+    "header": ".page-header__title",
+    "navigationDay": ".page-nav__day",
+    "movieCard": ".movie",
+    "movieTitle": ".movie__title",
+    "seance": ".movie-seances__time",
+    "hallTitle": ".movie-seances__hall-title"
+  },
+  "admin": {
+    "email": "input[name=\"email\"]",
+    "password": "input[name=\"password\"]",
+    "submit": ".login__button",
+    "errorText": "Ошибка авторизации!",
+    "dashboard": ".conf-steps",
+    "hallList": "#hall-control .conf-step__list li",
+    "hallName": ".conf-step__list li"
+  },
+  "booking": {
+    "hallName": ".buying__info-hall",
+    "filmName": ".buying__info-title",
+    "seat": ".buying-scheme__row .buying-scheme__chair:not(.buying-scheme__chair_taken):not(.buying-scheme__chair_disabled)",
+    "selectedSeat": ".buying-scheme__chair_selected",
+    "bookButton": ".acceptin-button"
+  }
+}
