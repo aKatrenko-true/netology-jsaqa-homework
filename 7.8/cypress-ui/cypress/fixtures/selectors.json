@@ -1,3 +1,4 @@
+
 {
   "home": {
     "header": ".page-header__title",
@@ -8,8 +9,8 @@
     "availableSeance": ".movie-seances__time:not(.acceptin-button-disabled)"
   },
   "admin": {
-    "email": "input[name=\\"email\\"]",
-    "password": "input[name=\\"password\\"]",
+    "email": "input[name=\"email\"]",
+    "password": "input[name=\"password\"]",
     "submit": ".login__button",
     "errorText": "Ошибка авторизации!",
     "dashboard": ".conf-steps",
