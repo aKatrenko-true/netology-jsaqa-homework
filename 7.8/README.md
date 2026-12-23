@@ -25,6 +25,12 @@ npm.cmd run cy:parallel:folders
 
 Для параллельного запуска папок используются два независимых процесса Cypress: group-1 в Chrome и group-2 в Edge. Это локальная параллельность Jenkins, не Cypress Cloud Smart Orchestration.
 
+## Подтверждение запуска Cypress Cloud
+
+Последний подтверждённый запуск: [Run #4 в Cypress Cloud Dashboard](https://cloud.cypress.io/projects/ayn7rr/runs/4/overview?roarHideRunsWithDiffGroupsAndTags=1).
+
+По предоставленному скриншоту Run #4: 8 passed specs, 10 тестов без ошибок; в запуске отображаются две группы и два браузера — Chrome и Edge. Это подтверждает параллельный запуск в Cypress Cloud для двух браузеров. Запуск трёх браузеров в одном Cloud run этим скриншотом не подтверждён.
+
 ## Cypress Cloud
 ```powershell
 $env:CYPRESS_RECORD_KEY="ВАШ_RECORD_KEY"
