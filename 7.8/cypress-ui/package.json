@@ -1,0 +1,24 @@
+{
+  "name": "netology-7-8-cypress-jenkins",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cypress parallel and Jenkins exercise",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "cy:run:chrome": "cypress run --browser chrome",
+    "cy:run:edge": "cypress run --browser edge",
+    "cy:run:firefox": "cypress run --browser firefox",
+    "cy:parallel:browsers": "concurrently -k -s first \"npm:parallel:chrome\" \"npm:parallel:edge\"",
+    "parallel:chrome": "cypress run --browser chrome --spec \"cypress/e2e/**/*.cy.js\"",
+    "parallel:edge": "cypress run --browser edge --spec \"cypress/e2e/**/*.cy.js\"",
+    "cy:parallel:folders": "concurrently -k -s first \"npm:parallel:group1\" \"npm:parallel:group2\"",
+    "parallel:group1": "cypress run --browser chrome --spec \"cypress/e2e/group-1/**/*.cy.js\"",
+    "parallel:group2": "cypress run --browser edge --spec \"cypress/e2e/group-2/**/*.cy.js\"",
+    "cy:cloud:parallel": "cypress run --record --parallel --browser chrome"
+  },
+  "devDependencies": {
+    "concurrently": "9.1.2",
+    "cypress": "13.17.0"
+  }
+}
