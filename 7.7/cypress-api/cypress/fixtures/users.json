@@ -1,0 +1,10 @@
+{
+  "create": {
+    "firstName": "Cypress",
+    "surName": "Create"
+  },
+  "update": {
+    "firstName": "CypressUpdated",
+    "surName": "Update"
+  }
+}
