@@ -1,0 +1,42 @@
+pipeline {
+  agent any
+
+  parameters {
+    choice(name: 'TEST_MODE', choices: ['chrome', 'edge', 'firefox', 'parallel:browsers', 'parallel:folders'], description: 'Режим запуска Cypress')
+    string(name: 'CYPRESS_RECORD_KEY', defaultValue: '', description: 'Необязательно: Record Key Cypress Cloud')
+  }
+
+  stages {
+    stage('Checkout and install') {
+      steps {
+        bat 'node --version'
+        bat 'npm --version'
+        bat 'npm ci'
+      }
+    }
+
+    stage('Run Cypress') {
+      steps {
+        script {
+          if (params.TEST_MODE == 'chrome') {
+            bat 'npm run cy:run:chrome'
+          } else if (params.TEST_MODE == 'edge') {
+            bat 'npm run cy:run:edge'
+          } else if (params.TEST_MODE == 'firefox') {
+            bat 'npm run cy:run:firefox'
+          } else if (params.TEST_MODE == 'parallel:browsers') {
+            bat 'npm run cy:parallel:browsers'
+          } else if (params.TEST_MODE == 'parallel:folders') {
+            bat 'npm run cy:parallel:folders'
+          }
+        }
+      }
+    }
+  }
+
+  post {
+    always {
+      archiveArtifacts artifacts: 'cypress/videos/**/*.mp4,cypress/screenshots/**/*.png', allowEmptyArchive: true
+    }
+  }
+}
