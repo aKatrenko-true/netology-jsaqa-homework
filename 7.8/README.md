@@ -11,7 +11,7 @@
 ## Установка
 ```powershell
 cd 7.8/cypress-ui
-npm.cmd ci
+npm.cmd install
 ```
 
 ## Режимы запуска
