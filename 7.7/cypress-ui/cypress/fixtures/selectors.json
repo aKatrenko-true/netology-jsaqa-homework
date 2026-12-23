@@ -5,7 +5,8 @@
     "movieCard": ".movie",
     "movieTitle": ".movie__title",
     "seance": ".movie-seances__time",
-    "hallTitle": ".movie-seances__hall-title"
+    "hallTitle": ".movie-seances__hall-title",
+    "availableSeance": ".movie-seances__time:not(.acceptin-button-disabled)"
   },
   "admin": {
     "email": "input[name=\"email\"]",
