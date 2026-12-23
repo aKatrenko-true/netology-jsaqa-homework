@@ -9,8 +9,10 @@ describe('Бронирование билета', () => {
 
           cy.openFirstAvailableSeance(selectors, hallNames).then((selectedHall) => {
             cy.get(selectors.booking.hallName).should('be.visible').and('contain.text', selectedHall);
-            cy.get(selectors.booking.seat).first().should('be.visible').click();
-            cy.get(selectors.booking.selectedSeat).should('have.length', 1);
+            cy.get(selectors.booking.seat).first().should('be.visible').as('chosenSeat').click();
+            // В учебном приложении на странице может сохраняться более одного выбранного места.
+            cy.get('@chosenSeat').should('have.class', 'buying-scheme__chair_selected');
+            cy.get(selectors.booking.selectedSeat).should('have.length.greaterThan', 0);
             cy.get(selectors.booking.bookButton).should('be.enabled');
 
             // Не создаём реальное бронирование в общей учебной базе: проверяем UI и перехватываем POST.
