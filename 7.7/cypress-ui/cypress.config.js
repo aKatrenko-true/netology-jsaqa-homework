@@ -1,6 +1,7 @@
 const { defineConfig } = require('cypress');
 
 module.exports = defineConfig({
+  projectId: 'ayn7rr',
   e2e: {
     baseUrl: 'http://qamid.tmweb.ru',
     specPattern: 'cypress/e2e/**/*.cy.js',
@@ -10,6 +11,5 @@ module.exports = defineConfig({
     screenshotOnRunFailure: true,
     defaultCommandTimeout: 10000,
     pageLoadTimeout: 30000
-    // Для Cypress Dashboard добавь projectId после создания UI-проекта в Dashboard.
   }
 });
