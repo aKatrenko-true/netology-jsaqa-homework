@@ -1,0 +1,14 @@
+{
+  "name": "netology-7-7-cypress-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UI tests for FS21-diplom cinema booking application",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "cy:run:chrome": "cypress run --browser chrome"
+  },
+  "devDependencies": {
+    "cypress": "13.17.0"
+  }
+}
