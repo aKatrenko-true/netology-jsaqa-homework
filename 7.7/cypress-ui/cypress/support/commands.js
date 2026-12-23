@@ -15,7 +15,8 @@ Cypress.Commands.add('openFirstAvailableSeance', (selectors, hallNames) => {
       for (const movie of [...$movies]) {
         const hall = [...movie.querySelectorAll(selectors.home.hallTitle)]
           .find((element) => element.textContent.trim() === hallName);
-        const seance = hall && hall.parentElement.querySelector(selectors.home.seance);
+        const seance = hall && [...hall.parentElement.querySelectorAll(selectors.home.seance)]
+          .find((element) => !element.classList.contains('acceptin-button-disabled'));
         if (hall && seance) {
           selectedHall = hallName;
           selectedMovie = movie;
