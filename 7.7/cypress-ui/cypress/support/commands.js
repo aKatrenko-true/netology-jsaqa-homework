@@ -15,8 +15,7 @@ Cypress.Commands.add('openFirstAvailableSeance', (selectors, hallNames) => {
       for (const movie of [...$movies]) {
         const hall = [...movie.querySelectorAll(selectors.home.hallTitle)]
           .find((element) => element.textContent.trim() === hallName);
-        const seance = hall && [...hall.parentElement.querySelectorAll(selectors.home.seance)]
-          .find((element) => !element.classList.contains('acceptin-button-disabled'));
+        const seance = hall && hall.parentElement.querySelector(selectors.home.availableSeance);
         if (hall && seance) {
           selectedHall = hallName;
           selectedMovie = movie;
@@ -31,7 +30,7 @@ Cypress.Commands.add('openFirstAvailableSeance', (selectors, hallNames) => {
       .find(selectors.home.hallTitle)
       .filter((_, element) => element.textContent.trim() === selectedHall)
       .parent()
-      .find(selectors.home.seance)
+      .find(selectors.home.availableSeance)
       .first()
       .click()
       .then(() => selectedHall);
